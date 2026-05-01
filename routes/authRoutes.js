@@ -1,0 +1,12 @@
+const express=require('express');
+const bcrypt=require('bcrypt');
+const User=require('../models/User');
+const r=express.Router();
+r.get('/signup',(q,s)=>s.render('signup'));
+r.get('/login',(q,s)=>s.render('login'));
+r.get('/dashboard',(q,s)=>{if(!q.session.userId)return s.redirect('/login');s.render('dashboard');});
+r.post('/signup',async(q,s)=>{const h=await bcrypt.hash(q.body.password,10);await User.create({email:q.body.email,password:h});s.redirect('/login');});
+r.post('/login',async(q,s)=>{const u=await User.findOne({email:q.body.email});if(!u)return s.send('No user');const ok=await bcrypt.compare(q.body.password,u.password);if(!ok)return s.send('Wrong');q.session.userId=u._id;s.redirect('/dashboard');});
+r.get('/logout',(q,s)=>{q.session.destroy();s.redirect('/login');});
+r.get('/',(q,s)=>s.redirect('/login'));
+module.exports=r;

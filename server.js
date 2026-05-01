@@ -1,0 +1,11 @@
+const express=require('express');
+const mongoose=require('mongoose');
+const session=require('express-session');
+const authRoutes=require('./routes/authRoutes');
+const app=express();
+app.use(express.urlencoded({extended:true}));
+app.set('view engine','ejs');
+app.use(session({secret:'secret',resave:false,saveUninitialized:false}));
+mongoose.connect('mongodb://127.0.0.1:27017/authdb');
+app.use('/',authRoutes);
+app.listen(3000,()=>console.log('Server running'));
